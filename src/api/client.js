@@ -1,0 +1,25 @@
+import axios from 'axios';
+
+const client = axios.create({
+  baseURL: process.env.REACT_APP_API_URL || 'http://localhost:5000/api',
+  headers: { 'Content-Type': 'application/json' },
+  timeout: 10000,
+  withCredentials: true,  // для передачи cookies, если используется JWT в cookie
+});
+
+client.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    let message = 'Неизвестная ошибка';
+    if (error.response) {
+      message = error.response.data?.error || `Ошибка ${error.response.status}`;
+    } else if (error.request) {
+      message = 'Сервер не отвечает. Проверьте подключение.';
+    } else {
+      message = error.message;
+    }
+    return Promise.reject(new Error(message));
+  }
+);
+
+export default client;
